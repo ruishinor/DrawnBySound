@@ -20,8 +20,9 @@ jobs:
       - name: Generate compatible audit repair without executing dependency scripts
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm update vite vitest nanoid postcss source-map-js --ignore-scripts --no-audit --no-fund
+          # npm's incremental resolver crashed twice; resolve within the unchanged declared ranges from a clean tree.
+          rm package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
           git diff --stat
           node --input-type=module -e 'import fs from "node:fs"; for(const name of ["package.json","package-lock.json"]) { console.log("REPAIR_BEGIN "+name); for(const line of fs.readFileSync(name,"utf8").split("\n")) console.log("REPAIR_LINE "+line); console.log("REPAIR_END "+name); }'
