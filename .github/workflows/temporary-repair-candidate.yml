@@ -1,0 +1,25 @@
+name: Temporary dependency repair candidate
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  repair-candidate:
+    if: github.head_ref == 'governance/deduplicate-ci'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Generate compatible audit repair without executing dependency scripts
+        run: |
+          set -euo pipefail
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=high
+          git diff --stat
+          node --input-type=module -e 'import fs from "node:fs"; for(const name of ["package.json","package-lock.json"]) { console.log("REPAIR_BEGIN "+name); for(const line of fs.readFileSync(name,"utf8").split("\n")) console.log("REPAIR_LINE "+line); console.log("REPAIR_END "+name); }'
