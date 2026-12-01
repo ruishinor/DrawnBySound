@@ -21,6 +21,9 @@ jobs:
         run: |
           set -euo pipefail
           # npm's incremental resolver crashed twice; resolve within the unchanged declared ranges from a clean tree.
+          npm --version
+          npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund
+          npm --version
           rm package-lock.json
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
